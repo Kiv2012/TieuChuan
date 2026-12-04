@@ -25,10 +25,11 @@ foreach ($f in $tracked) {
 # 2. Danh sach file da doi (ho tro ca repo moi chua co commit HEAD)
 $null = & git rev-parse --verify HEAD 2>$null
 $coHead = ($LASTEXITCODE -eq 0)
-$diffHead = if ($coHead) { @(& git diff --name-only HEAD 2>$null) } else { @() }
+# Luon boc @() o ca hai phia: neu chi co 1 file, PowerShell tra ve chuoi don va "+" se thanh noi chuoi
+$diffHead = @(if ($coHead) { & git diff --name-only HEAD 2>$null })
 $diffStaged = @(& git diff --cached --name-only 2>$null)
 $untracked = @(& git ls-files --others --exclude-standard 2>$null)
-$changed = @($diffHead + $diffStaged + $untracked | Where-Object { $_ } | Sort-Object -Unique)
+$changed = @(@($diffHead) + @($diffStaged) + @($untracked) | Where-Object { $_ } | Sort-Object -Unique)
 
 $mauBiMat = '((?i:BEGIN [A-Z ]*PRIVATE KEY)|AKIA[0-9A-Z]{16}|sk_live_[0-9a-zA-Z]{16,}|ghp_[0-9a-zA-Z]{30,}|github_pat_[0-9a-zA-Z_]{30,}|xox[bp]-[0-9A-Za-z-]{20,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|(?i:postgres|mysql|mongodb(\+srv)?|redis)://[^/\s:@]+:[^/\s@]+@)'
 $mauDebug = '\b(console\.log|debugger|var_dump|dd)\s*\(|^\s*(fmt\.Println|System\.out\.println|Console\.WriteLine|dbg!)\s*\('

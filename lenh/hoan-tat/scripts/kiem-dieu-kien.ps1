@@ -21,26 +21,27 @@ if ($dirty.Count -gt 0) {
     $loi++
 }
 
+# PowerShell 5.1 khong cho "lenh; dieu-kien" trong ngoac cua if/elseif, nen tach thanh ham
+function Test-GitRef([string]$Ref) {
+    & git show-ref --verify --quiet $Ref 2>$null
+    return ($LASTEXITCODE -eq 0)
+}
+
 $remotes = @(& git remote 2>$null)
+$nhanhChinh = ''
 if ($remotes -contains 'origin') {
     $null = & git fetch origin --quiet 2>$null
     $headRef = (& git symbolic-ref refs/remotes/origin/HEAD 2>$null)
-    if ($headRef -match 'refs/remotes/origin/(.+)$') {
-        $nhanhChinh = $Matches[1]
-    } elseif (& git show-ref --verify --quiet refs/remotes/origin/main 2>$null; $LASTEXITCODE -eq 0) {
-        $nhanhChinh = 'main'
-    } elseif (& git show-ref --verify --quiet refs/remotes/origin/master 2>$null; $LASTEXITCODE -eq 0) {
-        $nhanhChinh = 'master'
-    } else {
-        $nhanhChinh = ''
-    }
+    if ($headRef -match 'refs/remotes/origin/(.+)$') { $nhanhChinh = $Matches[1] }
+    elseif (Test-GitRef 'refs/remotes/origin/main') { $nhanhChinh = 'main' }
+    elseif (Test-GitRef 'refs/remotes/origin/master') { $nhanhChinh = 'master' }
     $nguon = if ($nhanhChinh) { "origin/$nhanhChinh" } else { '' }
-    $tut = if ($nguon) { @(& git log --oneline "HEAD..$nguon" 2>$null) } else { @() }
 } else {
-    $nhanhChinh = if (& git show-ref --verify --quiet refs/heads/main 2>$null; $LASTEXITCODE -eq 0) { 'main' } elseif (& git show-ref --verify --quiet refs/heads/master 2>$null; $LASTEXITCODE -eq 0) { 'master' } else { '' }
+    if (Test-GitRef 'refs/heads/main') { $nhanhChinh = 'main' }
+    elseif (Test-GitRef 'refs/heads/master') { $nhanhChinh = 'master' }
     $nguon = $nhanhChinh
-    $tut = if ($nguon) { @(& git log --oneline "HEAD..$nguon" 2>$null) } else { @() }
 }
+$tut = @(if ($nguon) { & git log --oneline "HEAD..$nguon" 2>$null })
 if ($tut.Count -gt 0) {
     Write-Output "[CHUA-DAT] Nhanh dang tut sau $nguon ($($tut.Count) commit)"
     $loi++

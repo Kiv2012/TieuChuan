@@ -86,11 +86,11 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Read|Edit|Write|MultiEdit",
+        "matcher": "Bash|PowerShell|Read|Edit|Write|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/bao-ve.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bao-ve.cjs\""
           }
         ]
       }

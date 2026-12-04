@@ -35,8 +35,14 @@ process.stdin.on('end', () => {
       }
     }
 
-    if (tool === 'Bash') {
+    if (tool === 'Bash' || tool === 'PowerShell') {
       const cmd = String(input.command || '');
+      // PowerShell: Remove-Item (va bi danh) vua -Recurse vua -Force trong cung mot lenh
+      for (const doan of cmd.split(/[;\n|&]+/)) {
+        if (/^\s*(Remove-Item|ri|rm|del|erase|rd|rmdir)\b/i.test(doan) && /\s-r(ecurse)?\b/i.test(doan) && /\s-f(orce)?\b/i.test(doan)) {
+          chan('Khong duoc xoa de quy co -Force (Remove-Item -Recurse -Force).');
+        }
+      }
       if (/\bgit\s+([^\n;|&]*\s+)?push\b[^\n;|&]*(--force\b|-f\b)/i.test(cmd)) {
         chan('Khong duoc git push --force / -f.');
       }
@@ -49,7 +55,7 @@ process.stdin.on('end', () => {
       if (/\brm\s+-(rf|fr|r\s+-f|f\s+-r)\b/i.test(cmd)) {
         chan('Khong duoc chay rm -rf.');
       }
-      if (/\b(cat|type|Get-Content|gc|head|tail|more|less)\b[^\n;|&]*(^|[\s"'/\\])\.env(\.(?!example|sample|template)[A-Za-z0-9_.-]+)?(\s|["']|$)/i.test(cmd)) {
+      if (/\b(cat|type|Get-Content|gc|head|tail|more|less|grep|egrep|rg|sed|awk|strings|xxd|base64|Select-String|sls|findstr|cp|Copy-Item|source)\b[^\n;|&]*(^|[\s"'/\\])\.env(\.(?!example|sample|template)[A-Za-z0-9_.-]+)?(\s|["']|$)/i.test(cmd)) {
         chan('Khong duoc doc noi dung file .env qua shell.');
       }
     }

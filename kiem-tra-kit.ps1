@@ -94,6 +94,13 @@ foreach ($f in Get-ChildItem -LiteralPath $Kit -Recurse -File -Filter *.sh | Whe
     Assert-Dung (-not $txt.Contains("`r`n")) "$(Get-Rel $f.FullName): file .sh phai dung LF"
 }
 
+# Moi file .ps1 phai phan tich cu phap duoc (bat loi chi lo ra khi chay, vd "lenh; dieu-kien" trong if)
+foreach ($f in Get-ChildItem -LiteralPath $Kit -Recurse -File -Filter *.ps1) {
+    $loiCuPhap = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$loiCuPhap)
+    Assert-Dung ($loiCuPhap.Count -eq 0) "$(Get-Rel $f.FullName): loi cu phap PowerShell ($($loiCuPhap.Count))"
+}
+
 # ---------- 2. Cai dat that vao thu muc tam ----------
 $soPhepThu = 0
 if (-not $ChiNoiDung) {
@@ -189,6 +196,18 @@ if (-not $ChiNoiDung) {
                 [System.IO.File]::WriteAllText((Join-Path $p1 'leak.ts'), "const k = 'AKIA1234567890ABCDEF';`n")
                 $kqQuet = (& (Get-Tep $p1 '.claude/skills/kiem-tra/scripts/quet-nhanh.ps1') 2>&1) -join "`n"
                 Assert-Dung ($LASTEXITCODE -eq 1 -and $kqQuet.Contains('[BAO-MAT]')) 'cai-dat T4: quet-nhanh.ps1 khong bat duoc AKIA key'
+                # Repo da co commit va CHI MOT file doi: truong hop pho bien nhat, tung lam mang bi noi thanh chuoi
+                Remove-Item -LiteralPath (Join-Path $p1 'leak.ts')
+                [System.IO.File]::WriteAllText((Join-Path $p1 'mot-file.ts'), "const k = 1;`n")
+                $null = & git -c user.name=t -c user.email=t@x.invalid add -A 2>&1
+                $null = & git -c user.name=t -c user.email=t@x.invalid commit -qm init 2>&1
+                # Sua mot file DA TRACK roi stage: git diff HEAD va git diff --cached deu tra ve dung 1 dong
+                [System.IO.File]::WriteAllText((Join-Path $p1 'mot-file.ts'), "const k = 'AKIA1234567890ABCDEF';`n")
+                $null = & git add mot-file.ts 2>&1
+                $kqMot = (& (Get-Tep $p1 '.claude/skills/kiem-tra/scripts/quet-nhanh.ps1') 2>&1) -join "`n"
+                Assert-Dung ($LASTEXITCODE -eq 1 -and $kqMot.Contains('mot-file.ts')) 'cai-dat T4: quet-nhanh.ps1 bo sot bi mat khi chi co 1 file doi'
+                $kqDk = (& (Get-Tep $p1 '.claude/skills/hoan-tat/scripts/kiem-dieu-kien.ps1') 2>&1) -join "`n"
+                Assert-Dung ($kqDk.Contains('KET-QUA-DIEU-KIEN')) 'cai-dat T4: kiem-dieu-kien.ps1 khong chay duoc'
             }
             finally { Pop-Location }
         }

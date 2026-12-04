@@ -4,6 +4,19 @@ Theo [Keep a Changelog](https://keepachangelog.com) và [SemVer](https://semver.
 
 ## [Chưa phát hành]
 
+## [1.2.2] - 2026-12-04
+### Sửa lỗi
+- `quet-nhanh.ps1`: bỏ sót bí mật khi `git diff HEAD` và danh sách đã stage cùng chỉ có một file, vì PowerShell nối hai tên file thành một chuỗi.
+- `kiem-dieu-kien.ps1`: lỗi cú pháp trên Windows PowerShell 5.1 (`elseif (lệnh; điều kiện)`).
+### Bảo mật
+- `bao-ve.cjs`:
+  - chặn thêm công cụ PowerShell của Claude Code (`Remove-Item -Recurse -Force`, `Get-Content .env`);
+  - chặn đọc `.env` qua `grep`, `sed`, `awk`, `Select-String`, `findstr`, `cp`, `source`;
+  - gọi hook qua `$CLAUDE_PROJECT_DIR`.
+### Thay đổi
+- `kiem-tra-kit.ps1`: phân tích cú pháp mọi file `.ps1`; chạy thử `quet-nhanh.ps1` trên repo đã có commit với đúng một file đã sửa và stage; chạy thử `kiem-dieu-kien.ps1`.
+- Agent `danh-gia`: phiên chính phải truyền danh sách file đã đổi và diff, vì agent không chạy được `git`.
+
 ## [1.2.1] - 2026-12-04
 Khắc phục lỗi mã hóa/xuống dòng PowerShell và hoàn thiện hạ tầng repo GitHub.
 ### Sửa lỗi
