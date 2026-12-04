@@ -1,0 +1,26 @@
+name: Đề nghị tính năng
+description: Đề nghị một tính năng mới hoặc thay đổi hành vi hiện có
+title: "[Tính năng] "
+body:
+  - type: textarea
+    id: van-de
+    attributes:
+      label: Vấn đề cần giải quyết
+      description: Ai đang gặp khó khăn gì? Đừng mô tả giải pháp ở đây.
+    validations:
+      required: true
+  - type: textarea
+    id: giai-phap
+    attributes:
+      label: Giải pháp đề nghị
+  - type: textarea
+    id: tieu-chi
+    attributes:
+      label: Tiêu chí chấp nhận
+      placeholder: |
+        - KHI ... THÌ ...
+        - KHI ... THÌ ...
+  - type: textarea
+    id: ngoai-pham-vi
+    attributes:
+      label: Ngoài phạm vi (không làm)

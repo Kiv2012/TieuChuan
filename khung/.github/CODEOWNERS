@@ -1,0 +1,8 @@
+# Người phải duyệt khi có thay đổi. Quy tắc nằm dưới cùng được ưu tiên.
+# Khi có thêm thành viên, giao từng thư mục cho người phụ trách, ví dụ:
+#   /apps/web/   @ten-github-thanh-vien
+* @{{GITHUB}}
+
+# Bảo vệ chính file quy trình
+/AGENTS.md   @{{GITHUB}}
+/.github/    @{{GITHUB}}

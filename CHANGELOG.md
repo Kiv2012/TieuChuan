@@ -1,0 +1,49 @@
+# Nhật ký thay đổi
+
+Theo [Keep a Changelog](https://keepachangelog.com) và [SemVer](https://semver.org).
+
+## [Chưa phát hành]
+
+## [1.2.0] - 2026-12-04
+Hoàn thiện toàn diện các điểm còn lại sau đợt kiểm toán v1.1.0.
+### Sửa lỗi
+- `.claude/settings.json`: bỏ mẫu `Read(.env.*)` từng chặn nhầm `.env.example`; bổ sung chặn `Edit`/`Write`, glob đệ quy `**/.env*` cho monorepo và chặn `git commit --no-verify`.
+- `/hoan-tat`: khi có remote thì kiểm tra tụt nhánh bằng `HEAD..origin/main` thay vì `HEAD..main` cục bộ.
+- `.github/workflows/kiem-tra.yml`: tải và giải nén `gitleaks` vào `$RUNNER_TEMP/gitleaks` thay vì gốc repo.
+- `/khoi-tao`: bản cài vào dự án không còn nhúng đường dẫn máy cá nhân của người cài; xóa dòng lặp ở `07-tai-lieu.md`; bỏ `"GEMINI.md"` thừa trong `.gemini/settings.json`; lưu `.ps1` đúng chuẩn `UTF-8 BOM + CRLF` khớp `.gitattributes`.
+### Thêm
+- Hook xác định `PreToolUse` (`.claude/hooks/bao-ve.cjs`) và subagent review chỉ đọc `.claude/agents/danh-gia.md`.
+- `.cursorignore`, `.aiignore`, `.env.example`, `.github/copilot-instructions.md` và `docs/cau-hinh.yaml` (metadata máy đọc được, hỗ trợ cân bằng dự án mới & dự án đã có code).
+- Progressive Disclosure Tầng 3: cặp script kiểm chứng xác định (`scripts/*.ps1` & `*.sh`) trong `kiem-tra`, `hoan-tat`, `phat-hanh`; tách kho cấu hình linter mẫu (`tham-khao/cau-hinh-linter-mau.md`) và mẫu code (`tham-khao/mau-code-theo-stack.md`); bổ sung `allowed-tools` và negative triggers cho 10 lệnh; thêm mã truy vết yêu cầu `YC-xx` và bước `Spec-Verify`.
+- `cai-dat.sh` thuần POSIX/Bash cho macOS/Linux (không cần cài PowerShell 7); hỗ trợ `~/.gemini/GEMINI.md` khi cài `-ToanCuc`; nâng `kiem-tra-kit.ps1` lên 4 phép thử tích hợp thật và quét link toàn bộ `.md`.
+
+## [1.1.0] - 2026-12-04
+Sửa toàn bộ lỗi do báo cáo đánh giá độc lập chỉ ra và thêm lớp chặn tự động.
+### Sửa lỗi
+- `/hoan-tat`: chỉ sửa tài liệu sau Cổng 2; bỏ `git mv` (lỗi với thư mục chưa track); cập nhật lộ trình và trạng thái trước khi commit, merge.
+- `/danh-gia`: chỉ đọc thật sự; phiên chính mới ghi `bao-cao.md`.
+- Thống nhất trạng thái: Nháp → Đã duyệt → Đang làm → Đã làm → Xong; `/de-xuat` tạo nhánh và commit tài liệu sau Cổng 1; `/sua-loi` tạo nhánh `fix/` từ đầu.
+- `cai-dat.ps1`: cập nhật được file của bộ chuẩn khi cài lại; giữ kiểu xuống dòng; không ghi đè `.bak`; sửa `-GitHub "@ten"`, ổ gốc, đường dẫn tương đối và `~`.
+- Bản lệnh trong `.agents/skills/` bỏ trường riêng của Claude.
+- Tiêu chuẩn theo stack: sửa lỗi API, ép độ phủ 80% trong lệnh test, cắt trùng với `chung.md`; sửa 22 nhãn link và các tham chiếu tới file không tồn tại.
+- Sau đợt rà soát độc lập lần hai:
+  - Các file `.ps1` lưu UTF-8 có BOM, để Windows PowerShell 5.1 không làm vỡ chữ tiếng Việt.
+  - CI quét bí mật toàn bộ lịch sử bằng gitleaks, tải bản chính thức có kiểm SHA-256. Trước đó hook chỉ quét file đã staged nên không quét gì.
+  - `/hoan-tat` không merge trước Cổng 2, cho phép `bao-cao.md` chưa commit, và lệnh không còn phụ thuộc shell.
+  - Sửa lệnh worktree trong `/thuc-hien`.
+  - `/phat-hanh` cho phép chạy trên nhánh `hotfix/*`.
+  - Các mẫu không bắt cập nhật tài liệu trước Cổng 2.
+### Thêm
+- `.claude/settings.json` chặn đọc `.env`, `*.pem`, `*.key` và `git push --force`, `git reset --hard`, `rm -rf` (cài mặc định).
+- `-TuDongHoa`: CI GitHub Actions (ghim SHA) và pre-commit (gitleaks, kiểm tra commit message).
+- Adapter `.cursor/rules/tieu-chuan.mdc`, `.github/instructions/tieu-chuan.instructions.md`; `CHANGELOG.md` và `.gitignore` cho dự án.
+- `09-van-hanh.md` (theo dõi, phát hành an toàn, sự cố, hotfix); bảo mật cho AI và OWASP LLM Top 10; tùy chọn worktree và subagent trong `/thuc-hien`.
+- `cai-dat.ps1` chạy được bằng PowerShell 7 trên macOS/Linux; `kiem-tra-kit.ps1` chạy thử cài đặt thật.
+
+## [1.0.0] - 2026-12-04
+### Thêm
+- `AGENTS.md` dùng chung cho mọi AI: nguyên tắc bất biến, phân loại việc, 2 cổng, nhắc lệnh đúng lúc, định nghĩa hoàn thành.
+- 10 lệnh tắt: `khoi-tao`, `de-xuat`, `thuc-hien`, `sua-loi`, `kiem-tra`, `danh-gia`, `hoan-tat`, `phat-hanh`, `ban-giao`, `tiep-tuc`.
+- Tài liệu quy trình (`docs/quy-trinh/` 00–08), 13 bộ tiêu chuẩn theo stack, 8 mẫu tài liệu (`docs/quy-trinh/mau/`), mẫu PR và issue.
+- `cai-dat.ps1`: mặc định chạy thử, không ghi đè, chạy lại an toàn; tùy chọn `-ToanCuc` để dùng `/khoi-tao` ở mọi thư mục.
+- `kiem-tra-kit.ps1`: tự kiểm tra frontmatter, độ dài AGENTS.md, link, biến.

@@ -1,0 +1,20 @@
+# Cấu hình dự án dạng máy đọc được (điền qua /khoi-tao, đồng bộ với AGENTS.md §1–2).
+# Script kiểm tra và các lệnh tắt đọc file này để biết loại dự án, stack và lệnh chuẩn.
+phien_ban_bo_chuan: "{{PHIEN_BAN}}"
+ten_du_an: "{{TEN_DU_AN}}"
+loai_du_an: ""          # moi (greenfield) | co_san (brownfield)
+dac_ta_song: true       # false cho dự án nhỏ không cần docs/dac-ta/
+nguong_do_phu: 80
+
+stack: []               # ví dụ: [typescript-node, react-next, postgresql]
+tieu_chuan:
+  - docs/quy-trinh/tieu-chuan/chung.md
+
+lenh:
+  cai_dat: ""
+  dev: ""
+  build: ""
+  lint: ""
+  typecheck: ""
+  test: ""
+

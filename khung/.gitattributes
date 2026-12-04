@@ -1,0 +1,18 @@
+# Chuẩn hóa xuống dòng: lưu LF trong repo, để Git tự xử lý khi checkout
+* text=auto eol=lf
+
+# Script Windows giữ CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary

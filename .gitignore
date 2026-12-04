@@ -1,0 +1,16 @@
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Bản sao lưu và file tạm
+*.bak
+*.tmp
+thu-nghiem/
+bao-cao-danh-gia-quy-trinh.txt
+
+# Bí mật
+.env
+.env.*
+!.env.example
