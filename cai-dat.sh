@@ -100,6 +100,7 @@ ghi_tep() {
 
 thay_bien() {
   local nd="$1" goi_y="$2"
+  shopt -u patsub_replacement 2>/dev/null || true
   nd="${nd//\{\{TEN_DU_AN\}\}/$TEN_DU_AN}"
   nd="${nd//\{\{NGAY\}\}/$NGAY}"
   nd="${nd//\{\{PHIEN_BAN\}\}/$PHIEN_BAN}"
@@ -266,9 +267,9 @@ cap_nhat_toan_cuc() {
   local cu; cu="$(tr -d '\r' < "$dich")"
   if grep -Fq "$bd" "$dich"; then
     local moi
-    moi="$(awk -v bd="$bd" -v kt="$kt" -v block="$bd\n$khoi\n$kt" '
-      index($0, bd) { skip=1; print block; next }
-      index($0, kt) { skip=0; next }
+    moi="$(QTC_BD="$bd" QTC_KT="$kt" QTC_BLOCK="$day_du" awk '
+      index($0, ENVIRON["QTC_BD"]) { skip=1; printf "%s", ENVIRON["QTC_BLOCK"]; next }
+      index($0, ENVIRON["QTC_KT"]) { skip=0; next }
       !skip { print }
     ' <(printf '%s\n' "$cu"))"$'\n'
     if [ "${moi%$'\n'}" = "$cu" ]; then in_dong "GIU" "$dich" "toan cuc: khong doi"; return 0; fi

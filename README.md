@@ -1,6 +1,6 @@
 # Bộ quy trình chuẩn làm dự án cùng AI
 
-**Tác giả:** Triệu Tấn Kiệt. **Phiên bản:** xem [CHANGELOG.md](CHANGELOG.md).
+**Tác giả:** Triệu Tấn Kiệt. **Phiên bản:** xem [CHANGELOG.md](CHANGELOG.md). **Giấy phép:** [MIT](LICENSE).
 
 Một bộ quy trình và tiêu chuẩn chung cho mọi dự án và mọi AI (Claude Code, Codex, Cursor, Copilot, Gemini). Cài bằng một lệnh. Viết bằng tiếng Việt.
 
@@ -17,6 +17,12 @@ quy trình chuẩn code/
 ```
 
 ## Cài vào dự án
+
+Clone bộ chuẩn về máy (hoặc đặt biến môi trường `QUY_TRINH_CHUAN_KIT` trỏ tới thư mục vừa clone để AI tự tìm thấy khi cài từ dự án):
+
+```bash
+git clone https://github.com/Kiv2012/TieuChuan.git
+```
 
 ```powershell
 # Windows (PowerShell 5.1 hoặc pwsh):
@@ -42,6 +48,7 @@ sh "<bộ chuẩn>/cai-dat.sh" --du-an "<dự án>" --thuc-hien  # ghi thật
 - File thuộc bộ chuẩn (`docs/quy-trinh/`, lệnh tắt, adapter) được cập nhật khi cài lại.
 - File của dự án đã có thì giữ nguyên. `.gitignore` chỉ được thêm những dòng còn thiếu. `CLAUDE.md` được chèn `@AGENTS.md` lên đầu.
 - Trước khi sửa luôn lưu `.bak`; bản `.bak` cũ không bị ghi đè.
+- Hook `.claude/hooks/bao-ve.cjs` (cài khi chọn Claude) cần Node.js (`node`); nếu máy không cài Node.js, hãy bỏ khối `hooks` trong `.claude/settings.json` (vẫn còn lớp chặn `permissions.deny`).
 
 **Dự án sau khi cài:**
 ```

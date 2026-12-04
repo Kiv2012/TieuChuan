@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Quet nhanh bi mat va code debug sot tren cac file da doi trong git.
   Ma thoat: 0 = khong phat hien bi mat hay file nhay cam bi track; 1 = co van de bao mat.
@@ -30,7 +30,7 @@ $diffStaged = @(& git diff --cached --name-only 2>$null)
 $untracked = @(& git ls-files --others --exclude-standard 2>$null)
 $changed = @($diffHead + $diffStaged + $untracked | Where-Object { $_ } | Sort-Object -Unique)
 
-$mauBiMat = '(?i)(BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|sk_live_[0-9a-zA-Z]{16,}|ghp_[0-9a-zA-Z]{30,}|github_pat_[0-9a-zA-Z_]{30,}|xox[bp]-[0-9A-Za-z-]{20,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|(postgres|mysql|mongodb(\+srv)?|redis)://[^/\s:@]+:[^/\s@]+@)'
+$mauBiMat = '((?i:BEGIN [A-Z ]*PRIVATE KEY)|AKIA[0-9A-Z]{16}|sk_live_[0-9a-zA-Z]{16,}|ghp_[0-9a-zA-Z]{30,}|github_pat_[0-9a-zA-Z_]{30,}|xox[bp]-[0-9A-Za-z-]{20,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|(?i:postgres|mysql|mongodb(\+srv)?|redis)://[^/\s:@]+:[^/\s@]+@)'
 $mauDebug = '\b(console\.log|debugger|var_dump|dd)\s*\(|^\s*(fmt\.Println|System\.out\.println|Console\.WriteLine|dbg!)\s*\('
 
 foreach ($f in $changed) {

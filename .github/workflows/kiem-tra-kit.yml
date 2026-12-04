@@ -1,0 +1,59 @@
+name: kiem-tra-kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Kiểm tra trên Windows PowerShell 5.1
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\kiem-tra-kit.ps1
+
+      - name: Kiểm tra trên PowerShell 7 (pwsh)
+        shell: pwsh
+        run: pwsh -File .\kiem-tra-kit.ps1
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Kiểm tra cú pháp và cài đặt bằng cai-dat.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n cai-dat.sh
+          for f in lenh/*/scripts/*.sh; do sh -n "$f"; done
+
+          tam="$(mktemp -d)"
+          trap 'rm -rf "$tam"' EXIT
+
+          du_an="$tam/du-an"
+          bash cai-dat.sh --du-an "$du_an" --github "@testuser" --tu-dong-hoa --thuc-hien >/dev/null
+          test -f "$du_an/AGENTS.md"
+          test -f "$du_an/.claude/hooks/bao-ve.cjs"
+          test -f "$du_an/.github/workflows/kiem-tra.yml"
+          test -x "$du_an/.agents/skills/kiem-tra/scripts/quet-nhanh.sh"
+
+          # Kiểm tra idempotency khi chạy lại
+          lan2="$(bash cai-dat.sh --du-an "$du_an" --github "@testuser" --tu-dong-hoa --thuc-hien)"
+          echo "$lan2" | grep -q 'TAO=0  GHI-DE=0  SUA=0'
+
+          # Kiểm tra quet-nhanh.sh bắt khóa bí mật trên file có khoảng trắng
+          cd "$du_an"
+          git init -q
+          printf "const k = 'AKIA1234567890ABCDEF';\n" > "file co dau cach.ts"
+          if sh .agents/skills/kiem-tra/scripts/quet-nhanh.sh; then
+            echo "Loi: quet-nhanh.sh khong bat duoc khoa bi mat" >&2
+            exit 1
+          fi
+

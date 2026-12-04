@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Cai bo quy trinh chuan vao mot du an. Mac dinh chi CHAY THU (khong ghi gi).
   Chay duoc tren Windows PowerShell 5.1 va PowerShell 7 (pwsh) tren Windows, macOS, Linux.

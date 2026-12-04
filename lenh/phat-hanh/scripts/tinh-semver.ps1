@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Tinh phien ban SemVer tiep theo tu lich su Conventional Commits ke tu tag gan nhat.
 #>

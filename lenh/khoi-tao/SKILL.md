@@ -59,6 +59,7 @@ Nếu `AGENTS.md` chưa chứa chữ `quy-trinh-chuan`:
   - Lệnh test phải tự báo lỗi khi độ phủ dưới 80%.
 - **§9:** những chỗ dễ hiểu nhầm phát hiện được.
 - **Nếu có `.github/workflows/kiem-tra.yml`** (cài bằng `-TuDongHoa`): điền lệnh ở §2 vào bước "Kiểm tra dự án", và nhắc người dùng chạy `pre-commit install --hook-type pre-commit --hook-type commit-msg`.
+- **Nếu dự án dùng Claude Code nhưng máy không cài Node.js:** `.claude/hooks/bao-ve.cjs` cần `node`; nếu không cài Node.js thì giữ lại `permissions.deny` và bỏ khối `hooks` trong `.claude/settings.json`.
 - Giữ `AGENTS.md` dưới 200 dòng.
 
 ## 4. Báo cáo

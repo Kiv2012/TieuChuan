@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Kiem tra xac dinh dieu kien truoc Cong 2 (/hoan-tat): o chua tick, working tree, nhanh tut sau remote/main.
 #>
@@ -15,7 +15,7 @@ if ($ThuMucThayDoi -and (Test-Path -LiteralPath (Join-Path $ThuMucThayDoi 'nhiem
     }
 }
 
-$dirty = @(& git status --porcelain 2>$null | Where-Object { $_ -and $_ -notmatch 'bao-cao\.md$' })
+$dirty = @(& git status --porcelain 2>$null | Where-Object { $_ -and $_ -notmatch 'bao-cao\.md"?$' })
 if ($dirty.Count -gt 0) {
     Write-Output "[CHUA-DAT] Con thay doi chua commit (ngoai bao-cao.md): $($dirty.Count) muc"
     $loi++
@@ -23,12 +23,23 @@ if ($dirty.Count -gt 0) {
 
 $remotes = @(& git remote 2>$null)
 if ($remotes -contains 'origin') {
-    $null = & git fetch origin main --quiet 2>$null
-    $tut = @(& git log --oneline HEAD..origin/main 2>$null)
-    $nguon = 'origin/main'
+    $null = & git fetch origin --quiet 2>$null
+    $headRef = (& git symbolic-ref refs/remotes/origin/HEAD 2>$null)
+    if ($headRef -match 'refs/remotes/origin/(.+)$') {
+        $nhanhChinh = $Matches[1]
+    } elseif (& git show-ref --verify --quiet refs/remotes/origin/main 2>$null; $LASTEXITCODE -eq 0) {
+        $nhanhChinh = 'main'
+    } elseif (& git show-ref --verify --quiet refs/remotes/origin/master 2>$null; $LASTEXITCODE -eq 0) {
+        $nhanhChinh = 'master'
+    } else {
+        $nhanhChinh = ''
+    }
+    $nguon = if ($nhanhChinh) { "origin/$nhanhChinh" } else { '' }
+    $tut = if ($nguon) { @(& git log --oneline "HEAD..$nguon" 2>$null) } else { @() }
 } else {
-    $tut = @(& git log --oneline HEAD..main 2>$null)
-    $nguon = 'main'
+    $nhanhChinh = if (& git show-ref --verify --quiet refs/heads/main 2>$null; $LASTEXITCODE -eq 0) { 'main' } elseif (& git show-ref --verify --quiet refs/heads/master 2>$null; $LASTEXITCODE -eq 0) { 'master' } else { '' }
+    $nguon = $nhanhChinh
+    $tut = if ($nguon) { @(& git log --oneline "HEAD..$nguon" 2>$null) } else { @() }
 }
 if ($tut.Count -gt 0) {
     Write-Output "[CHUA-DAT] Nhanh dang tut sau $nguon ($($tut.Count) commit)"

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Tu kiem tra bo quy trinh chuan truoc khi phat hanh phien ban moi.
   1) Noi dung: phien ban, frontmatter + cap script cua lenh tat, do dai AGENTS.md, link tren toan bo .md, bien {{...}}, BOM & EOL.
@@ -78,13 +78,13 @@ foreach ($f in $tatCa) {
     }
 }
 
-# Kiem BOM & EOL theo .gitattributes: .ps1 o goc co BOM + CRLF; .sh khong BOM + LF
-foreach ($f in Get-ChildItem -LiteralPath $Kit -File -Filter *.ps1) {
+# Kiem BOM & EOL theo .gitattributes: tat ca .ps1 co BOM + CRLF; .sh khong BOM + LF
+foreach ($f in Get-ChildItem -LiteralPath $Kit -Recurse -File -Filter *.ps1 | Where-Object { $_.FullName -notmatch '\\\.git(\\|$)' }) {
     $b = [System.IO.File]::ReadAllBytes($f.FullName)
     $coBom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
     $txt = Read-Utf8 $f.FullName
-    Assert-Dung $coBom "$($f.Name): thieu UTF-8 BOM cho Windows PowerShell 5.1"
-    Assert-Dung (-not ($txt -match "(?<!`r)`n")) "$($f.Name): chua luu CRLF theo .gitattributes"
+    Assert-Dung $coBom "$(Get-Rel $f.FullName): thieu UTF-8 BOM cho Windows PowerShell 5.1"
+    Assert-Dung (-not ($txt -match "(?<!`r)`n")) "$(Get-Rel $f.FullName): chua luu CRLF theo .gitattributes"
 }
 foreach ($f in Get-ChildItem -LiteralPath $Kit -Recurse -File -Filter *.sh | Where-Object { $_.FullName -notmatch '\\\.git(\\|$)' }) {
     $b = [System.IO.File]::ReadAllBytes($f.FullName)

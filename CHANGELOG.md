@@ -4,6 +4,17 @@ Theo [Keep a Changelog](https://keepachangelog.com) và [SemVer](https://semver.
 
 ## [Chưa phát hành]
 
+## [1.2.1] - 2026-12-04
+Khắc phục lỗi mã hóa/xuống dòng PowerShell và hoàn thiện hạ tầng repo GitHub.
+### Sửa lỗi
+- Khôi phục `UTF-8 BOM + CRLF` cho toàn bộ file `.ps1` (khắc phục lỗi parse tiếng Việt trên Windows PowerShell 5.1); mở rộng `kiem-tra-kit.ps1` kiểm tra BOM/CRLF đệ quy tới cả `lenh/*/scripts/*.ps1`.
+- `lenh/kiem-tra/scripts/quet-nhanh.ps1` & `quet-nhanh.sh`: tránh tách từ khi tên file có khoảng trắng và không áp dụng khớp không phân biệt hoa-thường cho tiền tố khóa bí mật (`AKIA`, `eyJ`, `sk_live_`, `ghp_`, ...).
+- `lenh/hoan-tat/scripts/kiem-dieu-kien.ps1` & `kiem-dieu-kien.sh`: hỗ trợ tên file có khoảng trắng quanh `bao-cao.md` và tự nhận diện nhánh chính (`origin/HEAD`, `main` hoặc `master`).
+- `cai-dat.sh`: tắt `patsub_replacement` khi thay biến đường dẫn và truyền khối toàn cục cho `awk` qua biến môi trường để tránh lỗi ký tự `&` / `\`.
+### Thêm
+- Thêm `LICENSE` (MIT), `.editorconfig` cho repo gốc và CI `.github/workflows/kiem-tra-kit.yml` chạy kiểm thử trên Windows (`powershell` 5.1 + `pwsh`) và Linux (`cai-dat.sh` + shell scripts).
+- Bổ sung `.env.test*`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519` vào `permissions.deny` của `.claude/settings.json`; ghi chú yêu cầu Node.js cho hook `bao-ve.cjs` và hướng dẫn clone/`QUY_TRINH_CHUAN_KIT` trong `README.md`.
+
 ## [1.2.0] - 2026-12-04
 Hoàn thiện toàn diện các điểm còn lại sau đợt kiểm toán v1.1.0.
 ### Sửa lỗi
